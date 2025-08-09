@@ -1,0 +1,42 @@
+FROM node:18
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY package.json package-lock.json* ./
+RUN npm install
+
+# Copy all source code
+COPY . .
+
+# Start the app
+CMD ["npm", "start"]
+{
+  "name": "grass-node",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "grass-client": "latest"
+  }
+}
+const grass = require("grass-client");
+
+const apiKey = process.env.GRASS_API_KEY;
+if (!apiKey) {
+  console.error("❌ Missing GRASS_API_KEY environment variable");
+  process.exit(1);
+}
+
+console.log("🚀 Starting Grass node...");
+
+grass.connect(apiKey)
+  .then(() => {
+    console.log("✅ Connected to Grass network");
+  })
+  .catch((err) => {
+    console.error("❌ Failed to connect:", err);
+    process.exit(1);
+  });
